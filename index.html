@@ -87,7 +87,7 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 
 <style>
 .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .panel h2{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .panel h2 small{color:var(--muted);font-weight:600;font-size:13px}
 .panel p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
@@ -115,6 +115,8 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 .answer .eq{font-size:20px;font-weight:800}
 .answer .eq small{font-weight:400}
 .nw{white-space:nowrap}
+/* side by side, the stopclock panel takes the retroreflector panel's height and scrolls inside, as in full screen */
+@media(min-width:761px){.panels>.panel:last-child{contain:size;overflow:auto}}
 @media(max-width:760px){.panels{grid-template-columns:1fr}}
 </style>
 <div class="panels">
@@ -425,7 +427,8 @@ document.addEventListener('keydown',e=>{if(e.code!=='Space'&&e.key!==' ')return;
 $('resetBtn').addEventListener('click',()=>{t=0;phase='idle'});
 $('halfBtn').addEventListener('click',()=>{half=!half;$('halfTog').classList.toggle('on',half);$('halfBtn').setAttribute('aria-pressed',half);$('speedNote').textContent=half?'half-speed animation, real-time clock':'real time'});
 document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{scale=b.dataset.scale;document.querySelectorAll('[data-scale]').forEach(x=>x.classList.toggle('on',x===b))}));
-$('workBtn').addEventListener('click',()=>{showWork=!showWork;$('sum').hidden=!showWork;$('workBtn').textContent=showWork?'Hide the working':'Show the working';$('workBtn').setAttribute('aria-expanded',showWork)});
+$('workBtn').addEventListener('click',()=>{showWork=!showWork;$('sum').hidden=!showWork;
+  {const pn=$('workBtn').closest('.panel');if(showWork&&pn.scrollHeight>pn.clientHeight)try{pn.scrollTo({top:$('workBtn').offsetTop-12,behavior:reduce?'auto':'smooth'})}catch(_){pn.scrollTop=$('workBtn').offsetTop-12}}$('workBtn').textContent=showWork?'Hide the working':'Show the working';$('workBtn').setAttribute('aria-expanded',showWork)});
 {const el=$('card'),fsBtn=$('fsBtn'),req=el.requestFullscreen||el.webkitRequestFullscreen,
   fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,exit=()=>(document.exitFullscreen||document.webkitExitFullscreen).call(document);
   if(!req)fsBtn.hidden=true; // e.g. iPhone Safari, which cannot put part of a page full screen
