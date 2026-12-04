@@ -277,11 +277,11 @@ function drawMain(){
   const ly=y0+Math.max(rE,40)+30;
   label(c,'Earth',xE+(scale==='true'?18:0),ly,'#e9eef5');label(c,'Moon',xM-(scale==='true'?8:0),ly,'#e9eef5');
   // distance measured surface to surface, with dashed guides down from each surface
-  const dy=H-34,sE=xE+rE,sM=xM-rM,gap=178;
+  const dy=H-34,sE=xE+rE,sM=xM-rM,gap=62;
   c.save();c.setLineDash([3,4]);c.strokeStyle='#4a5b75';c.lineWidth=1.2;c.beginPath();c.moveTo(sE,y0+8);c.lineTo(sE,dy+7);c.moveTo(sM,y0+8);c.lineTo(sM,dy+7);c.stroke();c.restore();
   c.strokeStyle='#5a6b84';c.lineWidth=1.5;c.beginPath();c.moveTo(sE,dy);c.lineTo(W/2-gap,dy);c.moveTo(W/2+gap,dy);c.lineTo(sM,dy);c.stroke();
   arrowHead(c,sE+6,dy,Math.PI,8,'#5a6b84');arrowHead(c,sM-6,dy,0,8,'#5a6b84');
-  label(c,Math.round(D_KM/100)*100>0?(Math.round(D_KM/100)*100).toLocaleString('en-GB')+' km (surface to surface, average)':'',W/2,dy,'#9babbe','center',15);
+  label(c,(Math.round(D_KM/100)*100).toLocaleString('en-GB')+' km',W/2,dy,'#9babbe','center',15);
   label(c,scale==='true'?'Sizes and distance to scale':'Earth and Moon enlarged',18,22,'#6f8099','left',13);
 }
 
