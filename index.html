@@ -355,7 +355,7 @@ function drawCube(){
   const show=PATHS;
   show.forEach(pa=>{const q=pa.ray.map(P),col=pa.col;
     c.save();c.strokeStyle=col;c.lineWidth=active?4:3;c.shadowColor=col;c.shadowBlur=active?20:8;c.lineJoin='round';c.lineCap='round';
-    c.setLineDash([16,9]);c.lineDashOffset=-dash;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();
+    c.setLineDash(active?[]:[16,9]);c.lineDashOffset=-dash;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();
     for(let i=1;i<=3;i++){c.save();c.fillStyle=pa.dot;c.shadowColor=col;c.shadowBlur=12;c.beginPath();c.arc(q[i][0],q[i][1],4,0,7);c.fill();c.restore();}
     const i0=mid(q[0],q[1],.4), o0=mid(q[3],q[4],.6);
     arrowHead(c,i0[0],i0[1],Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),9,col);
