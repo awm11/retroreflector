@@ -55,6 +55,7 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 .seg.on{background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
 .seg:focus-visible,.switchBtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .seg.fire{background:var(--laser);border-color:var(--laser);color:#04210f;padding:10px 24px}
+.seg.fire kbd{font:600 11px var(--sans);margin-left:6px;padding:2px 6px;border-radius:5px;background:rgba(4,33,15,.15);vertical-align:1px}
 .seg.fire:disabled{opacity:.45;cursor:default}
 .fsBtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px}
 .stage{padding:12px;display:grid;gap:12px}
@@ -125,7 +126,7 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 </style>
 <div class="controls">
 <div class="btnRow">
-<button class="seg fire" id="fireBtn">Fire laser</button>
+<button class="seg fire" id="fireBtn" aria-keyshortcuts="Space" title="Or press the space bar">Fire laser <kbd>space</kbd></button>
 <button class="seg" id="resetBtn">Reset</button>
 <button class="switchBtn" id="halfBtn" aria-pressed="false" title="Slow the animation down. The stopclock still shows the real light-travel time."><span class="toggle" id="halfTog"><span class="knob"></span></span>Half speed</button>
 </div>
@@ -370,6 +371,9 @@ cube.addEventListener('pointermove',e=>{if(!dragging)return;
   az=az-(e.clientX-px0)*.5;el=Math.max(-75,Math.min(75,el+(e.clientY-py0)*.5));px0=e.clientX;py0=e.clientY;});
 ['pointerup','pointercancel'].forEach(n=>cube.addEventListener(n,()=>{dragging=false}));
 $('fireBtn').addEventListener('click',()=>{t=0;phase='run'});
+// space bar fires the laser (a focused button or input keeps its own space behaviour)
+document.addEventListener('keydown',e=>{if(e.code!=='Space'&&e.key!==' ')return;const tg=e.target;if(tg&&tg.closest&&tg.closest('button,input,textarea,select,a,[contenteditable]'))return;
+  e.preventDefault();if(e.repeat||phase==='run')return;t=0;phase='run'});
 $('resetBtn').addEventListener('click',()=>{t=0;phase='idle'});
 $('halfBtn').addEventListener('click',()=>{half=!half;$('halfTog').classList.toggle('on',half);$('halfBtn').setAttribute('aria-pressed',half);$('speedNote').textContent=half?'half-speed animation, real-time clock':'real time'});
 document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{scale=b.dataset.scale;document.querySelectorAll('[data-scale]').forEach(x=>x.classList.toggle('on',x===b))}));
