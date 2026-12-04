@@ -47,7 +47,18 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.35)}
-.card:fullscreen{border:0;border-radius:0;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+.card:fullscreen{border:0;border-radius:0;width:100vw;height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+/* full screen: everything fits one screen; the stage gets the most room, panels shrink, controls stay visible */
+.card:fullscreen .stage{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);min-height:0}
+.card:fullscreen #main{height:100%;width:auto;max-width:100%;justify-self:center;min-height:0}
+.card:fullscreen .panels{min-height:0}
+.card:fullscreen .panel{min-height:0;overflow:hidden}
+.card:fullscreen .panel:last-child{overflow:auto}
+.card:fullscreen #cube{flex:1 1 0;min-height:0;height:auto;width:auto;max-width:100%;align-self:center}
+.card:fullscreen .panel>p{display:none}
+.card:fullscreen .clock b{font-size:clamp(32px,6vh,60px)}
+.card:fullscreen #mon{height:clamp(70px,15vh,150px);width:auto;max-width:100%;align-self:flex-start}
+.card:fullscreen .panel{gap:8px}
 .viewBar,.btnRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .viewBar{padding:14px 18px 0}
 .barLabel{color:var(--muted);margin-right:6px;font-size:14px;font-weight:700}
@@ -415,7 +426,12 @@ $('resetBtn').addEventListener('click',()=>{t=0;phase='idle'});
 $('halfBtn').addEventListener('click',()=>{half=!half;$('halfTog').classList.toggle('on',half);$('halfBtn').setAttribute('aria-pressed',half);$('speedNote').textContent=half?'half-speed animation, real-time clock':'real time'});
 document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{scale=b.dataset.scale;document.querySelectorAll('[data-scale]').forEach(x=>x.classList.toggle('on',x===b))}));
 $('workBtn').addEventListener('click',()=>{showWork=!showWork;$('sum').hidden=!showWork;$('workBtn').textContent=showWork?'Hide the working':'Show the working';$('workBtn').setAttribute('aria-expanded',showWork)});
-$('fsBtn').addEventListener('click',()=>{const el=$('card');try{if(document.fullscreenElement)document.exitFullscreen();else{const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}});
+{const el=$('card'),fsBtn=$('fsBtn'),req=el.requestFullscreen||el.webkitRequestFullscreen,
+  fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,exit=()=>(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  if(!req)fsBtn.hidden=true; // e.g. iPhone Safari, which cannot put part of a page full screen
+  fsBtn.addEventListener('click',()=>{try{if(fsEl())exit();else{const p=req.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}});
+  const sync=()=>{fsBtn.querySelector('span').textContent=fsEl()?'Exit full screen':'Full screen'};
+  document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);}
 requestAnimationFrame(frame);
 }
 </script>
