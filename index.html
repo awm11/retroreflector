@@ -29,19 +29,16 @@ button{font:inherit}
 .page-logo:hover,.page-logo:focus-visible{opacity:1;transform:rotate(8deg)}
 .page-logo svg{width:56px;height:56px;display:block}
 .heading{margin-bottom:18px;padding-right:76px}
-.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:4px;font-size:12px;font-weight:800}
-.crumbs a{color:inherit;text-decoration:none;border-radius:6px;padding:3px 7px;margin:-3px -7px}
-.crumbs a:hover{background:var(--blue-light)}
-.crumbs .sep{color:#55667f}.crumbs .here{color:var(--ink)}
 h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1}
 .intro{max-width:780px;color:var(--muted);margin:8px 0 0;font-size:14px;line-height:1.5}
+/* one line on laptops and projectors: the text shrinks a touch rather than wrapping; small screens wrap so it stays readable */
+@media(min-width:1010px){.intro{max-width:none;white-space:nowrap;font-size:min(14px,calc((min(100vw - 32px,1160px) - 80px)*.0133))}}
 @media(max-width:760px){body{padding-block:10px}.page-logo svg{width:44px;height:44px}.heading{padding-right:60px}}
 </style>
 <a class="page-logo" href="https://alexmoorephysics.com/" aria-label="More simulations at alexmoorephysics.com" title="More simulations">
 <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#244b61"/><path d="M13 51 29.5 12" fill="none" stroke="#8bd7ff" stroke-width="7" stroke-linecap="round"/><path d="m29.5 12 19 39" fill="none" stroke="#f7eee0" stroke-width="7" stroke-linecap="round"/><path d="M21 36h19" fill="none" stroke="#7ee2a8" stroke-width="6" stroke-linecap="round"/><path d="M45 48c5-5 7-11 7-18" fill="none" stroke="#ffc16f" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><circle cx="52" cy="27" r="5.5" fill="#ffb356" stroke="#244b61" stroke-width="2"/></svg>
 </a>
 <header class="heading">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="https://alexmoorephysics.com/">← Simulations</a><span class="sep" aria-hidden="true">/</span><span class="here" aria-current="page">Lunar laser ranging</span></nav>
 <h1>Bouncing a laser off the Moon</h1>
 <p class="intro">Astronauts left retroreflectors on the Moon. Fire a laser pulse at one, time how long the reflection takes to come back, and work out how far away the Moon&nbsp;is.</p>
 </header>
