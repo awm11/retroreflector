@@ -305,7 +305,7 @@ const RAY=(()=>{const e=[.1495,.5172,.3333];let d=N.map(x=>-x),p=add(e,N,1.0);co
     p=add(p,d,best);pts.push(p);d=d.slice();d[k]=-d[k];}
   pts.push(add(p,d,1.0+(1-p[0]-p[1]-p[2])/(d[0]+d[1]+d[2])));return pts;})();
 function drawCube(){
-  fit(cube,cctx,520,320);const c=cctx,W=520,H=320,[R,U,E]=basis(),sc=160,c0=[.24,.24,.24];
+  fit(cube,cctx,520,320);const c=cctx,W=520,H=320,[R,U,E]=basis(),sc=208,c0=[.24,.24,.24];
   c.clearRect(0,0,W,H);
   const P=p=>{const q=[p[0]-c0[0],p[1]-c0[1],p[2]-c0[2]];return[W/2+dot(q,R)*sc,H/2+60-dot(q,U)*sc,dot(q,E)]};
   const poly=(pts,fill,stroke,lw)=>{c.beginPath();pts.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.5;c.stroke()}};
@@ -342,7 +342,12 @@ function drawCube(){
   const i0=mid(q[0],q[1],.4), o0=mid(q[3],q[4],.6);
   arrowHead(c,i0[0],i0[1],Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),9,LASER);
   arrowHead(c,o0[0],o0[1],Math.atan2(q[4][1]-q[3][1],q[4][0]-q[3][0]),9,LASER);
-  label(c,'In',q[0][0],q[0][1]-14,'#c9d4e2','center',14);label(c,'Out',q[4][0],q[4][1]-14,'#c9d4e2','center',14);
+  // labels sit beside each beam where it is still inside the panel, on the side away from the other beam
+  const tag=(txt,outer,inner,other)=>{let p=outer;for(let f=0;f<=1;f+=.02){const x=outer[0]+(inner[0]-outer[0])*f,y=outer[1]+(inner[1]-outer[1])*f;p=[x,y];if(x>24&&x<W-24&&y>22&&y<H-14)break}
+    let nx=-(inner[1]-outer[1]),ny=inner[0]-outer[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
+    if((other[0]-p[0])*nx+(other[1]-p[1])*ny>0){nx=-nx;ny=-ny}
+    label(c,txt,Math.max(18,Math.min(W-18,p[0]+nx*20)),Math.max(12,Math.min(H-10,p[1]+ny*20)),'#c9d4e2','center',14)};
+  tag('In',q[0],q[1],mid(q[3],q[4],.5));tag('Out',q[4],q[3],mid(q[0],q[1],.5));
   if(active)label(c,'Pulse arriving now',W-14,20,LASER,'right',13);
 }
 
