@@ -82,6 +82,9 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 .panel p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 #cube{aspect-ratio:520/320;background:radial-gradient(circle at 50% 45%,#0d1a30,#040812 75%);cursor:grab;touch-action:none}
 #cube:active{cursor:grabbing}
+.pathBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.seg.pth{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;min-height:38px}
+.seg.pth i{width:10px;height:10px;border-radius:50%;display:block;box-shadow:0 0 6px currentColor}
 .clock{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .clock b{font-size:clamp(44px,7vw,64px);letter-spacing:-.03em;line-height:1;font-weight:800}
 .clock b.stopped{color:var(--laser)}
@@ -110,6 +113,14 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 <div class="panel">
 <h2>Retroreflector <small>drag to spin it</small></h2>
 <canvas id="cube" aria-label="A corner cube: three mirrors at right angles. The laser bounces off all three and leaves parallel to the way it came in"></canvas>
+<div class="pathBar" role="group" aria-label="Beam path">
+<span class="barLabel">Path</span>
+<button class="seg pth on" data-path="0" aria-pressed="true"><i style="background:#3dff8a"></i>1</button>
+<button class="seg pth" data-path="1" aria-pressed="false"><i style="background:#ffb84d"></i>2</button>
+<button class="seg pth" data-path="2" aria-pressed="false"><i style="background:#ff6fae"></i>3</button>
+<button class="seg pth" data-path="3" aria-pressed="false"><i style="background:#4fd8ff"></i>4</button>
+<button class="seg pth" data-path="4" aria-pressed="false">All</button>
+</div>
 <p>Three mirrors at right angles, like the inside corner of a box. The light bounces off all three and leaves going straight back the way it&nbsp;came.</p>
 </div>
 <div class="panel">
@@ -298,12 +309,17 @@ const RIM=(()=>{const TAU=Math.PI*2,M=120,th=[];for(let i=0;i<M;i++)th.push(i/M*
   for(let i=0;i<720;i++){let a=i/720*TAU,b=(i+1)/720*TAU;if(rimAt(a).k!==rimAt(b).k){for(let m=0;m<40;m++){const c=(a+b)/2;if(rimAt(c).k===rimAt(a).k)a=c;else b=c}th.push((a+b)/2)}}
   th.sort((x,y)=>x-y);return th.map(rimAt).map((r,i,arr)=>{const nx=arr[(i+1)%arr.length];const mid=rimAt(nx.th>r.th?(r.th+nx.th)/2:(r.th+nx.th+TAU)/2);r.seg=mid.k;return r});})();
 const RIDGE=RIM.map((r,i)=>i).filter(i=>RIM[(i-1+RIM.length)%RIM.length].seg!==RIM[i].seg);
-// a ray that enters the round face and stays inside the glass for all three bounces
-const N=(()=>{const v=[.46,.544,.702],l=Math.hypot(...v);return v.map(x=>x/l)})();
-const RAY=(()=>{const e=[.1495,.5172,.3333];let d=N.map(x=>-x),p=add(e,N,1.0);const pts=[p];
+// Four example paths. Each enters the round face, hits all three mirrors and stays inside the glass.
+const mkRay=(v,e)=>{const l=Math.hypot(...v),N=v.map(x=>x/l);let d=N.map(x=>-x),p=add(e,N,1.0);const pts=[p];
   for(let i=0;i<3;i++){let best=1e9,k=-1;for(let j=0;j<3;j++)if(d[j]<0){const tt=-p[j]/d[j];if(tt<best){best=tt;k=j}}
     p=add(p,d,best);pts.push(p);d=d.slice();d[k]=-d[k];}
-  pts.push(add(p,d,1.0+(1-p[0]-p[1]-p[2])/(d[0]+d[1]+d[2])));return pts;})();
+  pts.push(add(p,d,1.0+(1-p[0]-p[1]-p[2])/(d[0]+d[1]+d[2])));return pts};
+const PATHS=[
+  {col:'#3dff8a',dot:'#d9ffe8',ray:mkRay([.46,.544,.702],[.1495,.5172,.3333])},
+  {col:'#ffb84d',dot:'#fff0d6',ray:mkRay([1,1,1],[.1404,.4593,.4004])},
+  {col:'#ff6fae',dot:'#ffe1ee',ray:mkRay([.3006,.7113,.6354],[.2831,.4781,.2389])},
+  {col:'#4fd8ff',dot:'#dcf6ff',ray:mkRay([.591,.7565,.2801],[.4889,.3333,.1778])}];
+let pathSel=0; // 0–3 for one path, 4 for all of them
 function drawCube(){
   fit(cube,cctx,520,320);const c=cctx,W=520,H=320,[R,U,E]=basis(),sc=208,c0=[.24,.24,.24];
   c.clearRect(0,0,W,H);
@@ -334,21 +350,23 @@ function drawCube(){
   c.strokeStyle='rgba(200,215,235,.75)';c.lineWidth=1.4;path(Bs,true);c.stroke();
   runs.forEach(r=>{const i=r.idx[0];c.beginPath();c.moveTo(Cs[i][0],Cs[i][1]);c.lineTo(Bs[i][0],Bs[i][1]);c.stroke()});
   path(Cs,true);c.strokeStyle='#aeb9c8';c.lineWidth=5;c.stroke();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.2;c.stroke();
-  const q=RAY.map(P), active=phase!=='idle'&&t>=T1-PULSE&&t<=T1+PULSE;
-  c.save();c.strokeStyle=LASER;c.lineWidth=active?4:3;c.shadowColor=LASER;c.shadowBlur=active?20:8;c.lineJoin='round';c.lineCap='round';
-  c.setLineDash([16,9]);c.lineDashOffset=-dash;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();
-  for(let i=1;i<=3;i++){c.save();c.fillStyle='#d9ffe8';c.shadowColor=LASER;c.shadowBlur=12;c.beginPath();c.arc(q[i][0],q[i][1],4,0,7);c.fill();c.restore();}
-  const mid=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
-  const i0=mid(q[0],q[1],.4), o0=mid(q[3],q[4],.6);
-  arrowHead(c,i0[0],i0[1],Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),9,LASER);
-  arrowHead(c,o0[0],o0[1],Math.atan2(q[4][1]-q[3][1],q[4][0]-q[3][0]),9,LASER);
-  // labels sit beside each beam where it is still inside the panel, on the side away from the other beam
-  const tag=(txt,outer,inner,other)=>{let p=outer;for(let f=0;f<=1;f+=.02){const x=outer[0]+(inner[0]-outer[0])*f,y=outer[1]+(inner[1]-outer[1])*f;p=[x,y];if(x>24&&x<W-24&&y>22&&y<H-14)break}
-    let nx=-(inner[1]-outer[1]),ny=inner[0]-outer[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
-    if((other[0]-p[0])*nx+(other[1]-p[1])*ny>0){nx=-nx;ny=-ny}
-    label(c,txt,Math.max(18,Math.min(W-18,p[0]+nx*20)),Math.max(12,Math.min(H-10,p[1]+ny*20)),'#c9d4e2','center',14)};
-  tag('In',q[0],q[1],mid(q[3],q[4],.5));tag('Out',q[4],q[3],mid(q[0],q[1],.5));
-  if(active)label(c,'Pulse arriving now',W-14,20,LASER,'right',13);
+  const active=phase!=='idle'&&t>=T1-PULSE&&t<=T1+PULSE, mid=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+  const show=pathSel===4?PATHS:[PATHS[pathSel]];
+  show.forEach(pa=>{const q=pa.ray.map(P),col=pa.col;
+    c.save();c.strokeStyle=col;c.lineWidth=active?4:3;c.shadowColor=col;c.shadowBlur=active?20:8;c.lineJoin='round';c.lineCap='round';
+    c.setLineDash([16,9]);c.lineDashOffset=-dash;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();
+    for(let i=1;i<=3;i++){c.save();c.fillStyle=pa.dot;c.shadowColor=col;c.shadowBlur=12;c.beginPath();c.arc(q[i][0],q[i][1],4,0,7);c.fill();c.restore();}
+    const i0=mid(q[0],q[1],.4), o0=mid(q[3],q[4],.6);
+    arrowHead(c,i0[0],i0[1],Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),9,col);
+    arrowHead(c,o0[0],o0[1],Math.atan2(q[4][1]-q[3][1],q[4][0]-q[3][0]),9,col);});
+  // labels (single path only) sit beside each beam where it is still inside the panel, on the side away from the other beam
+  if(show.length===1){const q=show[0].ray.map(P);
+    const tag=(txt,outer,inner,other)=>{let p=outer;for(let f=0;f<=1;f+=.02){const x=outer[0]+(inner[0]-outer[0])*f,y=outer[1]+(inner[1]-outer[1])*f;p=[x,y];if(x>24&&x<W-24&&y>22&&y<H-14)break}
+      let nx=-(inner[1]-outer[1]),ny=inner[0]-outer[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
+      if((other[0]-p[0])*nx+(other[1]-p[1])*ny>0){nx=-nx;ny=-ny}
+      label(c,txt,Math.max(18,Math.min(W-18,p[0]+nx*20)),Math.max(12,Math.min(H-10,p[1]+ny*20)),'#c9d4e2','center',14)};
+    tag('In',q[0],q[1],mid(q[3],q[4],.5));tag('Out',q[4],q[3],mid(q[0],q[1],.5));}
+  if(active)label(c,'Pulse arriving now',W-14,20,'#e9eef5','right',13);
 }
 
 // ---------- detector monitor ----------
@@ -406,6 +424,8 @@ document.addEventListener('keydown',e=>{if(e.code!=='Space'&&e.key!==' ')return;
 $('resetBtn').addEventListener('click',()=>{t=0;phase='idle'});
 $('halfBtn').addEventListener('click',()=>{half=!half;$('halfTog').classList.toggle('on',half);$('halfBtn').setAttribute('aria-pressed',half);$('speedNote').textContent=half?'half-speed animation, real-time clock':'real time'});
 document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{scale=b.dataset.scale;document.querySelectorAll('[data-scale]').forEach(x=>x.classList.toggle('on',x===b))}));
+document.querySelectorAll('.pth').forEach(b=>b.addEventListener('click',()=>{pathSel=+b.dataset.path;
+  document.querySelectorAll('.pth').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}));
 $('workBtn').addEventListener('click',()=>{showWork=!showWork;$('sum').hidden=!showWork;$('workBtn').textContent=showWork?'Hide the working':'Show the working';$('workBtn').setAttribute('aria-expanded',showWork)});
 $('fsBtn').addEventListener('click',()=>{const el=$('card');try{if(document.fullscreenElement)document.exitFullscreen();else{const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}});
 requestAnimationFrame(frame);
