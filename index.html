@@ -89,9 +89,21 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 .clock em{font-style:normal;color:var(--muted);font-size:14px;margin-left:auto}
 #mon{aspect-ratio:520/150;background:#040812;border:1px solid var(--line)}
 .working{border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
-.working button{background:none;border:0;color:var(--blue);font-weight:700;font-size:14px;padding:6px 0;cursor:pointer}
-.sum{font-size:15px;line-height:1.75;font-variant-numeric:tabular-nums}
+.working button{background:var(--blue-light);border:1px solid var(--blue);color:var(--blue);font-weight:700;font-size:14px;padding:9px 16px;border-radius:99px;cursor:pointer;min-height:40px}
+.working button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sum{margin-top:12px;display:grid;gap:10px;font-variant-numeric:tabular-nums}
 .sum[hidden]{display:none}
+.sum .wait{margin:0;color:var(--muted);font-size:15px}
+.step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;align-items:start}
+.step>i{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:#1d2c46;color:var(--ink);font:800 15px/30px var(--sans);text-align:center;font-style:normal}
+.step h3{margin:4px 0 0;font-size:15px;color:var(--ink)}
+.step .eq{font-size:17px;line-height:1.6;color:var(--ink)}
+.step .eq small{display:block;color:var(--muted);font-size:14px;line-height:1.45}
+.step .eq u{text-decoration:none;color:var(--laser);font-weight:800}
+.answer{background:var(--laser-soft);border:1px solid rgba(61,255,138,.45);border-radius:12px;padding:12px 14px}
+.answer .eq{font-size:20px;font-weight:800}
+.answer .eq small{font-weight:400}
+.nw{white-space:nowrap}
 @media(max-width:760px){.panels{grid-template-columns:1fr}}
 </style>
 <div class="panels">
@@ -187,7 +199,7 @@ const $=id=>document.getElementById(id);
 const main=$('main'), mctx=main.getContext('2d'), cube=$('cube'), cctx=cube.getContext('2d'), mon=$('mon'), nctx=mon.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LASER='#3dff8a';
-let scale='big', half=false, phase='idle', t=0, last=0, showWork=false, dash=0, clockT=0;
+let lastSum='', scale='big', half=false, phase='idle', t=0, last=0, showWork=false, dash=0, clockT=0;
 // Free turntable: spin all the way round, tilt up and down. The prism is drawn as see-through glass, so every view reads.
 // It starts side-on, looking square across the beam, where the in and out rays are clearly parallel.
 let az=-165, el=28, baseAz=-165, touched=false, dragging=false, px0=0, py0=0;
@@ -362,7 +374,12 @@ function readouts(){
   if(phase!=='idle')st=t<T1?'Pulse travelling to the Moon':t<T2?'Reflected: coming back the same way':'Detected: stopclock stopped';
   $('statusText').textContent=st;$('dot').classList.toggle('on',phase==='run');$('fireBtn').disabled=phase==='run';
   const tm=T2.toFixed(3), d=Math.round(0.5*3e8*(+tm)).toLocaleString('en-GB');
-  $('sum').innerHTML=done?`speed of light = 300,000,000 m/s<br>time = <b>${tm} s</b><br>distance = ½ × speed × time<br>= ½ × 300,000,000 × ${tm}<br>= <b>${d} m</b>`:'Fire the laser first: you need the time from the stopclock.';
+  const html=done?`<div class="step"><i>1</i><h3>What do we know?</h3><div class="eq">speed of light = <span class="nw">300,000,000 m/s</span><br>time there and back = <u class="nw">${tm} s</u><small>The time comes from the stopclock.</small></div></div>
+<div class="step"><i>2</i><h3>Pick the equation</h3><div class="eq">distance = ½ × speed × time<small>We halve it because the light went to the Moon <b>and</b> back.</small></div></div>
+<div class="step"><i>3</i><h3>Put the numbers in</h3><div class="eq">distance = <span class="nw">½ × 300,000,000</span> <span class="nw">× <u>${tm}</u></span></div></div>
+<div class="step answer"><i>4</i><h3>Answer</h3><div class="eq">distance = <span class="nw">${d} m</span><small>That's about 385,000 km, roughly 30 Earths lined up end to end.</small></div></div>`
+    :'<p class="wait">Fire the laser first. You need the time from the stopclock.</p>';
+  if(html!==lastSum){$('sum').innerHTML=html;lastSum=html}
 }
 
 function frame(now){
