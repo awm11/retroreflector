@@ -87,7 +87,7 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 .clock b.stopped{color:var(--laser)}
 .clock span{font-size:22px;font-weight:700;color:var(--muted)}
 .clock em{font-style:normal;color:var(--muted);font-size:14px;margin-left:auto}
-#mon{aspect-ratio:520/110;background:#040812;border:1px solid var(--line)}
+#mon{aspect-ratio:520/150;background:#040812;border:1px solid var(--line)}
 .working{border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
 .working button{background:none;border:0;color:var(--blue);font-weight:700;font-size:14px;padding:6px 0;cursor:pointer}
 .sum{font-size:15px;line-height:1.75;font-variant-numeric:tabular-nums}
@@ -336,15 +336,22 @@ function drawCube(){
 
 // ---------- detector monitor ----------
 function drawMon(){
-  fit(mon,nctx,520,110);const c=nctx,W=520,H=110,x0=16,x1=W-16,tMax=3.2,X=s=>x0+(s/tMax)*(x1-x0),y=78;
+  fit(mon,nctx,520,150);const c=nctx,W=520,H=150,x0=58,x1=W-16,tMax=3.2,X=s=>x0+(s/tMax)*(x1-x0),y=112,top=40,hi=y-48;
   c.fillStyle='#040812';c.fillRect(0,0,W,H);
-  c.strokeStyle='#121d30';c.lineWidth=1;for(let i=1;i<8;i++){c.beginPath();c.moveTo(i*W/8,0);c.lineTo(i*W/8,H);c.stroke()}
-  label(c,'Detector',16,18,'#9babbe','left',13);
-  const got=t>=T2;label(c,phase==='idle'?'Waiting':got?'Signal received':'Listening…',W-16,18,got?LASER:'#6f8099','right',13);
+  c.strokeStyle='#121d30';c.lineWidth=1;for(let s=.5;s<=3;s+=.5){c.beginPath();c.moveTo(X(s),top);c.lineTo(X(s),y);c.stroke()}
+  label(c,'Detector',16,16,'#9babbe','left',13);
+  const got=t>=T2;label(c,phase==='idle'?'Waiting':got?'Signal received':'Listening…',W-16,16,got?LASER:'#6f8099','right',13);
+  // axes: light detected (up) against time (along)
+  c.strokeStyle='#5a6b84';c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y);c.lineTo(x0,top-4);c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();
+  arrowHead(c,x0,top-8,-Math.PI/2,6,'#5a6b84');
+  c.beginPath();c.moveTo(x0-4,hi);c.lineTo(x0,hi);c.stroke();
+  label(c,'on',x0-8,hi,'#6f8099','right',12);label(c,'off',x0-8,y,'#6f8099','right',12);
+  c.save();c.translate(16,(top+y)/2);c.rotate(-Math.PI/2);label(c,'Light detected',0,0,'#9babbe','center',12);c.restore();
+  for(let s=0;s<=3;s++){c.beginPath();c.moveTo(X(s),y);c.lineTo(X(s),y+4);c.stroke();label(c,s+' s',X(s),y+15,'#6f8099','center',12)}
   const tn=phase==='idle'?0:Math.min(t,tMax);
   c.save();c.strokeStyle=LASER;c.lineWidth=2.5;c.shadowColor=LASER;c.shadowBlur=8;c.beginPath();c.moveTo(X(0),y);
-  if(tn>T2){c.lineTo(X(T2),y);c.lineTo(X(T2),y-38);c.lineTo(X(Math.min(tn,T2+PULSE)),y-38);if(tn>T2+PULSE){c.lineTo(X(T2+PULSE),y);c.lineTo(X(tn),y)}}else c.lineTo(X(tn),y);
-  c.stroke();c.restore();c.strokeStyle='#22314a';c.beginPath();c.moveTo(X(tn),y);c.lineTo(x1,y);c.stroke();
+  if(tn>T2){c.lineTo(X(T2),y);c.lineTo(X(T2),hi);c.lineTo(X(Math.min(tn,T2+PULSE)),hi);if(tn>T2+PULSE){c.lineTo(X(T2+PULSE),y);c.lineTo(X(tn),y)}}else c.lineTo(X(tn),y);
+  c.stroke();c.restore();
 }
 
 function readouts(){
