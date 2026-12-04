@@ -279,8 +279,13 @@ function basis(){
 // The real Apollo cubes are solid glass: a round flat front, and a three-sided point at the back where the mirrors meet.
 // Model: the corner of a cube (mirrors on x=0, y=0, z=0) trimmed by a cylinder round the axis (1,1,1).
 const AX=[1/S3,1/S3,1/S3], FC=[1/3,1/3,1/3], RAD=Math.SQRT2/(2*S3), B1=[1/S2,-1/S2,0], B2=[1/S6,1/S6,-2/S6];
-const RIM=Array.from({length:72},(_,i)=>{const th=i/72*Math.PI*2,C=add(add(FC,B1,RAD*Math.cos(th)),B2,RAD*Math.sin(th));
-  let tb=1e9,k=0;for(let j=0;j<3;j++){const tt=C[j]/AX[j];if(tt<tb){tb=tt;k=j}}return{C,B:add(C,AX,-tb),k}});
+// Rim samples: every 3°, plus the exact angles where two mirrors meet (the ridges), so corners stay sharp
+// and every edge is drawn from the same points.
+const rimAt=th=>{const C=add(add(FC,B1,RAD*Math.cos(th)),B2,RAD*Math.sin(th));let tb=1e9,k=0;for(let j=0;j<3;j++){const tt=C[j]/AX[j];if(tt<tb){tb=tt;k=j}}return{th,C,B:add(C,AX,-tb),k}};
+const RIM=(()=>{const TAU=Math.PI*2,M=120,th=[];for(let i=0;i<M;i++)th.push(i/M*TAU);
+  for(let i=0;i<720;i++){let a=i/720*TAU,b=(i+1)/720*TAU;if(rimAt(a).k!==rimAt(b).k){for(let m=0;m<40;m++){const c=(a+b)/2;if(rimAt(c).k===rimAt(a).k)a=c;else b=c}th.push((a+b)/2)}}
+  th.sort((x,y)=>x-y);return th.map(rimAt).map((r,i,arr)=>{const nx=arr[(i+1)%arr.length];const mid=rimAt(nx.th>r.th?(r.th+nx.th)/2:(r.th+nx.th+TAU)/2);r.seg=mid.k;return r});})();
+const RIDGE=RIM.map((r,i)=>i).filter(i=>RIM[(i-1+RIM.length)%RIM.length].seg!==RIM[i].seg);
 // a ray that enters the round face and stays inside the glass for all three bounces
 const N=(()=>{const v=[.46,.544,.702],l=Math.hypot(...v);return v.map(x=>x/l)})();
 const RAY=(()=>{const e=[.1495,.5172,.3333];let d=N.map(x=>-x),p=add(e,N,1.0);const pts=[p];
@@ -293,25 +298,30 @@ function drawCube(){
   const P=p=>{const q=[p[0]-c0[0],p[1]-c0[1],p[2]-c0[2]];return[W/2+dot(q,R)*sc,H/2+60-dot(q,U)*sc,dot(q,E)]};
   const poly=(pts,fill,stroke,lw)=>{c.beginPath();pts.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.5;c.stroke()}};
   const O=P([0,0,0]), n=RIM.length, Cs=RIM.map(r=>P(r.C)), Bs=RIM.map(r=>P(r.B));
-  // pieces: three mirror facets (apex + their stretch of the back edge) and the glass wall strips, painted far to near
-  const tones=['#4a6690','#3d5679','#2e4566'], items=[];
-  for(let k=0;k<3;k++){const arc=[];for(let i=0;i<n;i++)if(RIM[i].k===k)arc.push(i);
-    // keep the arc in order round the rim (it may wrap past index 0)
-    let st=arc.findIndex((v,ix)=>RIM[(v-1+n)%n].k!==k);const ord=arc.slice(st).concat(arc.slice(0,st));
-    const pts=[O,...ord.map(i=>Bs[i]),Bs[(ord[ord.length-1]+1)%n]];
-    items.push({z:pts.reduce((a,p)=>a+p[2],0)/pts.length,draw:()=>{c.globalAlpha=.85;poly(pts,tones[k],'rgba(200,215,235,.55)',1.2);c.globalAlpha=1}});}
-  for(let i=0;i<n;i++){const j=(i+1)%n,pts=[Cs[i],Cs[j],Bs[j],Bs[i]];
-    const nrm=add(add(B1,B2,0).map(v=>0),add(B1.map(v=>v*Math.cos((i+.5)/n*Math.PI*2)),B2,Math.sin((i+.5)/n*Math.PI*2)),1);
-    const lit=.5+.5*dot(nrm,R)*.6+.2*dot(nrm,U);
-    items.push({z:pts.reduce((a,p)=>a+p[2],0)/4,draw:()=>{c.fillStyle=`rgba(${120+lit*60|0},${160+lit*50|0},${210+lit*30|0},.16)`;c.beginPath();pts.forEach((p,m)=>m?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill()}});}
-  // ridges where two mirrors meet, running from the point at the back out to the rim
-  for(let i=0;i<n;i++)if(RIM[i].k!==RIM[(i+1)%n].k){const m=Bs[(i+1)%n];items.push({z:(O[2]+m[2])/2+.001,draw:()=>{c.strokeStyle='rgba(225,235,250,.9)';c.lineWidth=1.8;c.beginPath();c.moveTo(O[0],O[1]);c.lineTo(m[0],m[1]);c.stroke()}})}
-  items.sort((a,b)=>a.z-b.z).forEach(it=>it.draw());
-  // back edge line and the round front face with a metal rim, like the holes in the Apollo panel
-  c.strokeStyle='rgba(200,215,235,.6)';c.lineWidth=1.2;c.beginPath();Bs.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();
-  poly(Cs,'rgba(170,210,255,.08)',null);
-  c.strokeStyle='#aeb9c8';c.lineWidth=5;c.beginPath();Cs.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();
-  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.2;c.stroke();
+  const path=(pts,close)=>{c.beginPath();pts.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(close)c.closePath()};
+  // mirror facets: the point at the back plus the stretch of back edge between two ridges (ridge points included exactly)
+  const tones=['#4a6690','#3d5679','#2e4566'];
+  const facets=RIDGE.map((st,ri)=>{const en=RIDGE[(ri+1)%RIDGE.length],idx=[];for(let i=st;;i=(i+1)%n){idx.push(i);if(i===en)break}
+    return{k:RIM[st].seg,pts:[O,...idx.map(i=>Bs[i])]}});
+  facets.forEach(f=>f.z=f.pts.reduce((a,p)=>a+p[2],0)/f.pts.length);
+  // glass wall: split into the half facing you and the half facing away, each drawn as one piece
+  const faceOn=i=>{const r=RIM[i],nx=RIM[(i+1)%n],th=nx.th>r.th?(r.th+nx.th)/2:(r.th+nx.th+Math.PI*2)/2;
+    return dot(add(B1.map(v=>v*Math.cos(th)),B2,Math.sin(th)),E)>0};
+  const runs=[];let start=0;while(start<n&&faceOn(start)===faceOn((start-1+n)%n))start++;if(start===n)start=0;
+  for(let m=0;m<n;){const f=faceOn((start+m)%n),idx=[(start+m)%n];while(m<n&&faceOn((start+m)%n)===f){m++;idx.push((start+m)%n)}runs.push({f,idx})}
+  const wall=run=>{path([...run.idx.map(i=>Cs[i]),...run.idx.slice().reverse().map(i=>Bs[i])],true);
+    c.fillStyle=run.f?'rgba(170,205,245,.18)':'rgba(120,160,215,.12)';c.fill()};
+  const drawFacets=()=>facets.slice().sort((a,b)=>a.z-b.z).forEach(f=>{c.globalAlpha=.85;path(f.pts,true);c.fillStyle=tones[f.k];c.fill();c.globalAlpha=1});
+  const disc=()=>{path(Cs,true);c.fillStyle='rgba(170,210,255,.08)';c.fill()};
+  const fromFront=dot(AX,E)>0;
+  if(fromFront){runs.filter(r=>!r.f).forEach(wall);drawFacets();runs.filter(r=>r.f).forEach(wall);disc()}
+  else{disc();runs.filter(r=>!r.f).forEach(wall);runs.filter(r=>r.f).forEach(wall);drawFacets()}
+  // edges, all from the same points: ridges, back edge, the wall's outline, the metal front rim
+  c.lineJoin='round';c.lineCap='round';
+  c.strokeStyle='rgba(225,235,250,.85)';c.lineWidth=1.6;RIDGE.forEach(i=>{c.beginPath();c.moveTo(O[0],O[1]);c.lineTo(Bs[i][0],Bs[i][1]);c.stroke()});
+  c.strokeStyle='rgba(200,215,235,.75)';c.lineWidth=1.4;path(Bs,true);c.stroke();
+  runs.forEach(r=>{const i=r.idx[0];c.beginPath();c.moveTo(Cs[i][0],Cs[i][1]);c.lineTo(Bs[i][0],Bs[i][1]);c.stroke()});
+  path(Cs,true);c.strokeStyle='#aeb9c8';c.lineWidth=5;c.stroke();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.2;c.stroke();
   const q=RAY.map(P), active=phase!=='idle'&&t>=T1-PULSE&&t<=T1+PULSE;
   c.save();c.strokeStyle=LASER;c.lineWidth=active?4:3;c.shadowColor=LASER;c.shadowBlur=active?20:8;c.lineJoin='round';c.lineCap='round';
   c.setLineDash([16,9]);c.lineDashOffset=-dash;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();
