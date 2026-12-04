@@ -263,6 +263,7 @@ function drawMain(){
       c.save();c.strokeStyle=LASER;c.lineWidth=5;c.lineCap='round';c.shadowColor=LASER;c.shadowBlur=16;c.beginPath();
       const pts=[s0];if(s0<T1&&s1>T1)pts.push(T1);pts.push(s1);
       let lo=Math.min(...pts.map(X)),hi=Math.max(...pts.map(X));c.moveTo(lo,y0);c.lineTo(hi,y0);c.stroke();c.restore();
+      if(t<T2){const back=s1>T1;arrowHead(c,X(s1)+(back?-6:6),y0,back?Math.PI:0,9,LASER);}
     }
     if(s0<=T1&&s1>=T1){c.save();c.fillStyle='rgba(61,255,138,.4)';c.shadowColor=LASER;c.shadowBlur=24;c.beginPath();c.arc(b,y0,Math.max(6,rM*.3),0,7);c.fill();c.restore()}
   }
