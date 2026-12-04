@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser to the Moon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alexmoorephysics house style, calm classroom sim, flipped to night.
+   IDEA: one beam, one telescope, one mirror on the Moon, one stopclock.
+   PICTURE: the Earth–Moon canvas with a glowing green pulse on a single path.
+   COLOUR and TYPE: deep navy page, laser green #3dff8a, house blue; Inter as on the site.
+   LAYOUT: house heading + logo, one card (stage, retroreflector + stopclock, controls), real photos, footer. */
+:root{color-scheme:dark;--page:#070d1a;--card:#0f1828;--panel:#0b1322;--ink:#e9eef5;--muted:#9babbe;--line:#1f2c42;--line-strong:#33445f;--blue:#6aa6ff;--blue-light:rgba(106,166,255,.15);--laser:#3dff8a;--laser-soft:rgba(61,255,138,.16);--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--page);color:var(--ink)}
+body{margin:0;font-family:var(--sans);padding:24px max(16px,env(safe-area-inset-left,0px));overflow-x:clip;background:radial-gradient(1200px 600px at 80% -10%,#13254a 0%,transparent 60%),var(--page)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.shell{max-width:1160px;margin:0 auto;position:relative}
+button{font:inherit}
+</style>
+</head>
+<body>
+<div class="shell">
+<style>
+.page-logo{position:absolute;top:0;right:0;opacity:.9;border-radius:12px;line-height:0;transition:opacity .15s,transform .2s}
+.page-logo:hover,.page-logo:focus-visible{opacity:1;transform:rotate(8deg)}
+.page-logo svg{width:56px;height:56px;display:block}
+.heading{margin-bottom:18px;padding-right:76px}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:4px;font-size:12px;font-weight:800}
+.crumbs a{color:inherit;text-decoration:none;border-radius:6px;padding:3px 7px;margin:-3px -7px}
+.crumbs a:hover{background:var(--blue-light)}
+.crumbs .sep{color:#55667f}.crumbs .here{color:var(--ink)}
+h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1}
+.intro{max-width:780px;color:var(--muted);margin:8px 0 0;font-size:14px;line-height:1.5}
+@media(max-width:760px){body{padding-block:10px}.page-logo svg{width:44px;height:44px}.heading{padding-right:60px}}
+</style>
+<a class="page-logo" href="https://alexmoorephysics.com/" aria-label="More simulations at alexmoorephysics.com" title="More simulations">
+<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#244b61"/><path d="M13 51 29.5 12" fill="none" stroke="#8bd7ff" stroke-width="7" stroke-linecap="round"/><path d="m29.5 12 19 39" fill="none" stroke="#f7eee0" stroke-width="7" stroke-linecap="round"/><path d="M21 36h19" fill="none" stroke="#7ee2a8" stroke-width="6" stroke-linecap="round"/><path d="M45 48c5-5 7-11 7-18" fill="none" stroke="#ffc16f" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><circle cx="52" cy="27" r="5.5" fill="#ffb356" stroke="#244b61" stroke-width="2"/></svg>
+</a>
+<header class="heading">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://alexmoorephysics.com/">← Simulations</a><span class="sep" aria-hidden="true">/</span><span class="here" aria-current="page">Lunar laser ranging</span></nav>
+<h1>Bouncing a laser off the Moon</h1>
+<p class="intro">Astronauts left retroreflectors on the Moon. Fire a laser pulse at one, time how long the reflection takes to come back, and work out how far away the Moon&nbsp;is.</p>
+</header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.card:fullscreen{border:0;border-radius:0;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+.viewBar,.btnRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.viewBar{padding:14px 18px 0}
+.barLabel{color:var(--muted);margin-right:6px;font-size:14px;font-weight:700}
+.seg{border:1px solid var(--line-strong);color:var(--ink);background:#132036;border-radius:99px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+.seg.on{background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
+.seg:focus-visible,.switchBtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.seg.fire{background:var(--laser);border-color:var(--laser);color:#04210f;padding:10px 24px}
+.seg.fire:disabled{opacity:.45;cursor:default}
+.fsBtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px}
+.stage{padding:12px;display:grid;gap:12px}
+.stage canvas{display:block;width:100%;border-radius:12px}
+#main{aspect-ratio:1100/380;background:#02050c}
+@media(max-width:760px){.fsBtn{margin-left:0}}
+</style>
+<section class="card" id="card">
+<div class="viewBar" role="group" aria-label="Sizes">
+<span class="barLabel">Earth and Moon</span>
+<button class="seg on" data-scale="big">Enlarged</button>
+<button class="seg" data-scale="true">True scale</button>
+<button class="seg fsBtn" id="fsBtn"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
+</div>
+
+<div class="stage">
+<canvas id="main" aria-label="The Earth on the left and the Moon on the right, with a laser pulse travelling between them along one path"></canvas>
+
+<style>
+.panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.panel h2 small{color:var(--muted);font-weight:600;font-size:13px}
+.panel p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+#cube{aspect-ratio:520/320;background:radial-gradient(circle at 50% 45%,#0d1a30,#040812 75%);cursor:grab;touch-action:none}
+#cube:active{cursor:grabbing}
+.clock{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.clock b{font-size:clamp(44px,7vw,64px);letter-spacing:-.03em;line-height:1;font-weight:800}
+.clock b.stopped{color:var(--laser)}
+.clock span{font-size:22px;font-weight:700;color:var(--muted)}
+.clock em{font-style:normal;color:var(--muted);font-size:14px;margin-left:auto}
+#mon{aspect-ratio:520/110;background:#040812;border:1px solid var(--line)}
+.working{border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.working button{background:none;border:0;color:var(--blue);font-weight:700;font-size:14px;padding:6px 0;cursor:pointer}
+.sum{font-size:15px;line-height:1.75;font-variant-numeric:tabular-nums}
+.sum[hidden]{display:none}
+@media(max-width:760px){.panels{grid-template-columns:1fr}}
+</style>
+<div class="panels">
+<div class="panel">
+<h2>Retroreflector <small>drag to spin it</small></h2>
+<canvas id="cube" aria-label="A corner cube: three mirrors at right angles. The laser bounces off all three and leaves parallel to the way it came in"></canvas>
+<p>Three mirrors at right angles, like the inside corner of a box. The light bounces off all three and leaves going straight back the way it&nbsp;came.</p>
+</div>
+<div class="panel">
+<h2>Stopclock <small id="speedNote">real time</small></h2>
+<div class="clock"><b id="clock">0.000</b><span>s</span><em id="ms">0 ms</em></div>
+<canvas id="mon" aria-label="Detector monitor: a flat line that blips when the reflected pulse arrives"></canvas>
+<div class="working">
+<button id="workBtn" aria-expanded="false">Show the working</button>
+<div class="sum" id="sum" hidden></div>
+</div>
+</div>
+</div>
+</div>
+
+<style>
+.controls{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 22px;padding:14px 18px}
+.switchBtn{display:flex;align-items:center;gap:11px;background:none;border:0;color:var(--ink);font-size:14px;font-weight:800;cursor:pointer;padding:4px 0;margin-left:14px}
+.toggle{background:var(--line-strong);border-radius:99px;width:54px;height:30px;padding:3px;transition:.25s}
+.toggle.on{background:var(--blue)}
+.knob{display:block;background:#fff;border-radius:50%;width:24px;height:24px;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.toggle.on .knob{transform:translateX(24px)}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:#58677c;flex:none}
+.dot.on{background:var(--laser);box-shadow:0 0 0 4px var(--laser-soft)}
+@media(max-width:760px){.controls{flex-direction:column;align-items:flex-start}.switchBtn{margin-left:0}}
+</style>
+<div class="controls">
+<div class="btnRow">
+<button class="seg fire" id="fireBtn">Fire laser</button>
+<button class="seg" id="resetBtn">Reset</button>
+<button class="switchBtn" id="halfBtn" aria-pressed="false" title="Slow the animation down. The stopclock still shows the real light-travel time."><span class="toggle" id="halfTog"><span class="knob"></span></span>Half speed</button>
+</div>
+<div class="status"><span class="dot" id="dot"></span><span id="statusText">Ready: press Fire laser</span></div>
+</div>
+</section>
+
+<style>
+.real{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.real h2{margin:0 0 12px;font-size:15px}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.photos figure{margin:0}
+.photos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.photos figcaption{color:var(--muted);font-size:14px;line-height:1.45;margin-top:8px}
+.photos figcaption b{color:var(--ink)}
+.credit{color:#6f8099;font-size:13px;margin:12px 0 0}
+.credit a{color:inherit}
+.watchH{margin:22px 0 10px!important}
+.videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vid{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line-strong);border-radius:12px;background:#132036;color:var(--ink);text-decoration:none;min-height:64px}
+.vid:hover,.vid:focus-visible{border-color:var(--blue);background:var(--blue-light)}
+.vid:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.vid b{display:block;font-size:14px;line-height:1.35}.vid small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.play{flex:none;width:40px;height:40px;border-radius:50%;background:#e8281e;position:relative}
+.play::after{content:"";position:absolute;left:16px;top:12px;border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+@media(max-width:600px){.videos{grid-template-columns:1fr}}
+.awm-footer{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:28px 0 8px;color:var(--muted);font-size:13px}
+.awm-footer a{color:var(--muted)}
+@media(max-width:600px){.photos{grid-template-columns:1fr}}
+</style>
+<section class="real">
+<h2>The real retroreflectors</h2>
+<div class="photos">
+<figure><img src="apollo11.jpg" alt="The Apollo 11 retroreflector array sitting on the grey lunar surface, with the lunar module in the background and bootprints in the dust" loading="lazy"><figcaption><b>Apollo 11, 1969.</b> The first array, left on the Moon by Buzz Aldrin and Neil Armstrong. The lunar module is in the background.</figcaption></figure>
+<figure><img src="apollo15.jpg" alt="Close-up of the Apollo 15 retroreflector: a flat panel packed with rows of round glass corner cubes" loading="lazy"><figcaption><b>Apollo 15, 1971.</b> A close-up of the largest array. Every round hole holds one glass corner cube. Observatories still bounce lasers off these today.</figcaption></figure>
+</div>
+<p class="credit">Photos: NASA, via <a href="https://en.wikipedia.org/wiki/Lunar_Laser_Ranging_experiments">Wikimedia Commons</a> (public domain).</p>
+<h2 class="watchH">Watch</h2>
+<div class="videos">
+<a class="vid" href="https://www.youtube.com/watch?v=iwxrNurAuu8"><span class="play" aria-hidden="true"></span><span><b>Apollo 11's last working experiment on the moon</b><small>JILA Science · YouTube</small></span></a>
+<a class="vid" href="https://www.youtube.com/watch?v=knugI-LiAME"><span class="play" aria-hidden="true"></span><span><b>Apollo 11 and the Ann Arbor experiment that's still used on the moon today</b><small>MLive · YouTube</small></span></a>
+</div>
+</section>
+<footer class="awm-footer">
+<a href="https://alexmoorephysics.com/">More simulations</a><span aria-hidden="true">·</span>
+<a href="https://www.buymeacoffee.com/awmPhysics">Support the project ☕</a><span aria-hidden="true">·</span>
+<span>hello@alexmoorephysics.com</span>
+</footer>
+</div>
+
+<script>
+{
+const C_KMS=299792.458, D_KM=384400, T1=D_KM/C_KMS, T2=2*T1, PULSE=0.3, END=T2+PULSE+0.25;
+const $=id=>document.getElementById(id);
+const main=$('main'), mctx=main.getContext('2d'), cube=$('cube'), cctx=cube.getContext('2d'), mon=$('mon'), nctx=mon.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LASER='#3dff8a';
+let scale='big', half=false, phase='idle', t=0, last=0, showWork=false, dash=0, clockT=0;
+// Free turntable: spin all the way round, tilt up and down. The prism is drawn as see-through glass, so every view reads.
+// It starts side-on, looking square across the beam, where the in and out rays are clearly parallel.
+let az=170, el=22, baseAz=170, touched=false, dragging=false, px0=0, py0=0;
+
+function fit(cv,ctx,W,H){const w=cv.clientWidth||W, d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d)}
+  const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);}
+function label(c,txt,x,y,col,align,size){c.font=`700 ${size||17}px Inter,sans-serif`;c.fillStyle=col||'#c9d4e2';c.textAlign=align||'center';c.textBaseline='middle';c.fillText(txt,x,y);}
+function arrowHead(c,x,y,ang,sz,col){c.save();c.translate(x,y);c.rotate(ang);c.fillStyle=col;c.beginPath();c.moveTo(sz,0);c.lineTo(-sz*.8,-sz*.75);c.lineTo(-sz*.8,sz*.75);c.fill();c.restore();}
+function leader(c,x0,y0,x1,y1){c.strokeStyle='#9babbe';c.lineWidth=1.6;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();arrowHead(c,x1,y1,Math.atan2(y1-y0,x1-x0),7,'#9babbe');}
+
+// ---------- main stage ----------
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const stars=Array.from({length:150},()=>({x:rnd()*1100,y:rnd()*380,r:rnd()*1.2+.3,a:rnd()*.5+.2}));
+const LAND=[
+ [[-.62,-.62],[-.35,-.72],[-.12,-.6],[-.2,-.4],[-.42,-.28],[-.36,-.08],[-.2,.02],[-.08,.28],[-.18,.55],[-.32,.74],[-.4,.5],[-.5,.22],[-.58,-.02],[-.76,-.3]],
+ [[.12,-.66],[.38,-.74],[.56,-.55],[.42,-.42],[.62,-.28],[.7,.02],[.58,.32],[.44,.6],[.32,.56],[.24,.28],[.1,.08],[.04,-.18],[.18,-.36]],
+ [[.62,.55],[.78,.48],[.8,.66],[.66,.72]]];
+const craters=[[-.35,-.3,.22],[.3,.1,.16],[-.1,.4,.13],[.15,-.45,.1],[-.5,.2,.09]];
+function geom(){
+  if(scale==='true'){const xE=60,xM=1040,px=(xM-xE)/D_KM;return{xE,xM,rE:6371*px,rM:1737*px}}
+  return{xE:130,xM:990,rE:84,rM:30};
+}
+function drawEarth(c,x,y,r){
+  const g=c.createRadialGradient(x+r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,'#5aa2ff');g.addColorStop(1,'#0c2c6e');
+  c.save();c.shadowColor='rgba(90,160,255,.5)';c.shadowBlur=r*.45;c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.restore();
+  {c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();
+    LAND.forEach(pts=>{const P=pts.map(([u,v])=>[x+u*r,y+v*r]),m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],n=P.length;
+      const g=c.createLinearGradient(x,y-r,x,y+r);g.addColorStop(0,'#5fb273');g.addColorStop(1,'#2f8550');c.fillStyle=g;
+      c.beginPath();let s0=m(P[n-1],P[0]);c.moveTo(s0[0],s0[1]);P.forEach((p,i)=>{const e=m(p,P[(i+1)%n]);c.quadraticCurveTo(p[0],p[1],e[0],e[1])});c.closePath();c.fill();});
+    c.fillStyle='rgba(240,248,255,.85)';c.beginPath();c.ellipse(x,y-r*.98,r*.38,r*.1,0,0,7);c.fill();
+    const s=c.createLinearGradient(x-r,0,x+r,0);s.addColorStop(0,'rgba(2,5,12,.75)');s.addColorStop(.55,'rgba(2,5,12,0)');c.fillStyle=s;c.fillRect(x-r,y-r,2*r,2*r);c.restore();}
+}
+function drawMoon(c,x,y,r){
+  const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#e4e7ec');g.addColorStop(1,'#6d7480');
+  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+  if(r>10){c.fillStyle='rgba(70,76,88,.45)';craters.forEach(([a,b,s])=>{c.beginPath();c.arc(x+a*r,y+b*r,s*r,0,7);c.fill()});}
+}
+// an observatory on the Earth's surface: building, dome with its slit open, telescope pointing at the Moon.
+// Local +x points straight up from the ground (towards the Moon).
+function drawScope(c,x,y,k){
+  c.save();c.translate(x,y);c.scale(k,k);
+  c.fillStyle='#c9d3e0';c.fillRect(-4,-9,10,18);
+  const g=c.createLinearGradient(6,-11,6,11);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#aab6c6');
+  c.fillStyle=g;c.beginPath();c.arc(6,0,11,-Math.PI/2,Math.PI/2);c.closePath();c.fill();
+  c.fillStyle='#1b2638';c.fillRect(9,-2.6,9,5.2);
+  c.fillStyle='#7d8a9e';c.fillRect(8,-2,14,4);c.fillStyle='#e9eef5';c.fillRect(20,-2.6,3,5.2);
+  c.restore();
+}
+function drawMain(){
+  fit(main,mctx,1100,380);const c=mctx,W=1100,H=380,y0=175;
+  c.fillStyle='#02050c';c.fillRect(0,0,W,H);
+  stars.forEach(s=>{c.globalAlpha=s.a;c.fillStyle='#fff';c.beginPath();c.arc(s.x,s.y,s.r,0,7);c.fill()});c.globalAlpha=1;
+  const {xE,xM,rE,rM}=geom(), ts=scale==='true'?.6:1.35, a=xE+rE+23*ts, b=xM-rM;
+  drawEarth(c,xE,y0,rE);drawMoon(c,xM,y0,rM);drawScope(c,xE+rE,y0,ts);
+  // the pulse occupies travel positions [t-PULSE, t] along one path: out to the Moon, then back along the same line
+  if(phase!=='idle'){
+    const s0=Math.max(0,t-PULSE), s1=Math.min(T2,t);
+    const X=s=>s<=T1?a+(s/T1)*(b-a):b-((s-T1)/T1)*(b-a);
+    if(s1>s0){
+      c.save();c.strokeStyle=LASER;c.lineWidth=5;c.lineCap='round';c.shadowColor=LASER;c.shadowBlur=16;c.beginPath();
+      const pts=[s0];if(s0<T1&&s1>T1)pts.push(T1);pts.push(s1);
+      let lo=Math.min(...pts.map(X)),hi=Math.max(...pts.map(X));c.moveTo(lo,y0);c.lineTo(hi,y0);c.stroke();c.restore();
+      if(t<T2){const back=s1>T1;arrowHead(c,X(s1)+(back?-6:6),y0,back?Math.PI:0,9,LASER);}
+    }
+    if(s0<=T1&&s1>=T1){c.save();c.fillStyle='rgba(61,255,138,.4)';c.shadowColor=LASER;c.shadowBlur=24;c.beginPath();c.arc(b,y0,Math.max(6,rM*.3),0,7);c.fill();c.restore()}
+  }
+  const recv=t>=T2&&t<=T2+PULSE, firing=phase!=='idle'&&t<=PULSE, lit=recv||firing;
+  c.save();c.fillStyle=lit?LASER:'#fff';if(lit){c.shadowColor=LASER;c.shadowBlur=18}c.beginPath();c.arc(a,y0,lit?5:3,0,7);c.fill();c.restore();
+  c.fillStyle='#e9eef5';c.beginPath();c.arc(b,y0,3.5,0,7);c.fill();
+  // labels with leader arrows to the surfaces
+  label(c,'Laser and detector',a+70,y0-108,'#c9d4e2','left',16);leader(c,a+80,y0-94,a-14,y0-16);
+  label(c,'Retroreflector',b-70,y0-108,'#c9d4e2','right',16);leader(c,b-80,y0-94,b-4,y0-9);
+  const ly=y0+Math.max(rE,40)+30;
+  label(c,'Earth',xE+(scale==='true'?18:0),ly,'#e9eef5');label(c,'Moon',xM-(scale==='true'?8:0),ly,'#e9eef5');
+  const dy=H-34;c.strokeStyle='#3a4a63';c.lineWidth=1.5;c.beginPath();c.moveTo(xE,dy);c.lineTo(W/2-150,dy);c.moveTo(W/2+150,dy);c.lineTo(xM,dy);c.stroke();
+  arrowHead(c,xE+2,dy,Math.PI,8,'#3a4a63');arrowHead(c,xM-2,dy,0,8,'#3a4a63');
+  label(c,'384,400 km (average distance)',W/2,dy,'#9babbe','center',15);
+  label(c,scale==='true'?'Sizes and distance to scale':'Earth and Moon enlarged',18,22,'#6f8099','left',13);
+}
+
+// ---------- 3D corner cube ----------
+const S3=Math.sqrt(3),S2=Math.SQRT2,S6=Math.sqrt(6);
+const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2], add=(p,q,k)=>[p[0]+q[0]*k,p[1]+q[1]*k,p[2]+q[2]*k];
+function basis(){
+  const A=az*Math.PI/180,L=el*Math.PI/180,ca=Math.cos(A),sa=Math.sin(A),cl=Math.cos(L),sl=Math.sin(L);
+  const e=[cl*ca,cl*sa,sl], r=[-sa,ca,0], u=[-sl*ca,-sl*sa,cl];
+  return[r,u,e];
+}
+// The real Apollo cubes are solid glass: a round flat front, and a three-sided point at the back where the mirrors meet.
+// Model: the corner of a cube (mirrors on x=0, y=0, z=0) trimmed by a cylinder round the axis (1,1,1).
+const AX=[1/S3,1/S3,1/S3], FC=[1/3,1/3,1/3], RAD=Math.SQRT2/(2*S3), B1=[1/S2,-1/S2,0], B2=[1/S6,1/S6,-2/S6];
+const RIM=Array.from({length:72},(_,i)=>{const th=i/72*Math.PI*2,C=add(add(FC,B1,RAD*Math.cos(th)),B2,RAD*Math.sin(th));
+  let tb=1e9,k=0;for(let j=0;j<3;j++){const tt=C[j]/AX[j];if(tt<tb){tb=tt;k=j}}return{C,B:add(C,AX,-tb),k}});
+// a ray that enters the round face and stays inside the glass for all three bounces
+const N=(()=>{const v=[.7,.6,1],l=Math.hypot(...v);return v.map(x=>x/l)})();
+const RAY=(()=>{const e=[.5879,.0788,.3333];let d=N.map(x=>-x),p=add(e,N,.55);const pts=[p];
+  for(let i=0;i<3;i++){let best=1e9,k=-1;for(let j=0;j<3;j++)if(d[j]<0){const tt=-p[j]/d[j];if(tt<best){best=tt;k=j}}
+    p=add(p,d,best);pts.push(p);d=d.slice();d[k]=-d[k];}
+  pts.push(add(p,d,.55+(1-p[0]-p[1]-p[2])/(d[0]+d[1]+d[2])));return pts;})();
+function drawCube(){
+  fit(cube,cctx,520,320);const c=cctx,W=520,H=320,[R,U,E]=basis(),sc=185,c0=[.24,.24,.24];
+  c.clearRect(0,0,W,H);
+  const P=p=>{const q=[p[0]-c0[0],p[1]-c0[1],p[2]-c0[2]];return[W/2+dot(q,R)*sc,H/2+28-dot(q,U)*sc,dot(q,E)]};
+  const poly=(pts,fill,stroke,lw)=>{c.beginPath();pts.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.5;c.stroke()}};
+  const O=P([0,0,0]), n=RIM.length, Cs=RIM.map(r=>P(r.C)), Bs=RIM.map(r=>P(r.B));
+  // pieces: three mirror facets (apex + their stretch of the back edge) and the glass wall strips, painted far to near
+  const tones=['#4a6690','#3d5679','#2e4566'], items=[];
+  for(let k=0;k<3;k++){const arc=[];for(let i=0;i<n;i++)if(RIM[i].k===k)arc.push(i);
+    // keep the arc in order round the rim (it may wrap past index 0)
+    let st=arc.findIndex((v,ix)=>RIM[(v-1+n)%n].k!==k);const ord=arc.slice(st).concat(arc.slice(0,st));
+    const pts=[O,...ord.map(i=>Bs[i]),Bs[(ord[ord.length-1]+1)%n]];
+    items.push({z:pts.reduce((a,p)=>a+p[2],0)/pts.length,draw:()=>{c.globalAlpha=.85;poly(pts,tones[k],'rgba(200,215,235,.55)',1.2);c.globalAlpha=1}});}
+  for(let i=0;i<n;i++){const j=(i+1)%n,pts=[Cs[i],Cs[j],Bs[j],Bs[i]];
+    const nrm=add(add(B1,B2,0).map(v=>0),add(B1.map(v=>v*Math.cos((i+.5)/n*Math.PI*2)),B2,Math.sin((i+.5)/n*Math.PI*2)),1);
+    const lit=.5+.5*dot(nrm,R)*.6+.2*dot(nrm,U);
+    items.push({z:pts.reduce((a,p)=>a+p[2],0)/4,draw:()=>{c.fillStyle=`rgba(${120+lit*60|0},${160+lit*50|0},${210+lit*30|0},.16)`;c.beginPath();pts.forEach((p,m)=>m?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill()}});}
+  // ridges where two mirrors meet, running from the point at the back out to the rim
+  for(let i=0;i<n;i++)if(RIM[i].k!==RIM[(i+1)%n].k){const m=Bs[(i+1)%n];items.push({z:(O[2]+m[2])/2+.001,draw:()=>{c.strokeStyle='rgba(225,235,250,.9)';c.lineWidth=1.8;c.beginPath();c.moveTo(O[0],O[1]);c.lineTo(m[0],m[1]);c.stroke()}})}
+  items.sort((a,b)=>a.z-b.z).forEach(it=>it.draw());
+  // back edge line and the round front face with a metal rim, like the holes in the Apollo panel
+  c.strokeStyle='rgba(200,215,235,.6)';c.lineWidth=1.2;c.beginPath();Bs.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();
+  poly(Cs,'rgba(170,210,255,.08)',null);
+  c.strokeStyle='#aeb9c8';c.lineWidth=5;c.beginPath();Cs.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.2;c.stroke();
+  const q=RAY.map(P), active=phase!=='idle'&&t>=T1-PULSE&&t<=T1+PULSE;
+  c.save();c.strokeStyle=LASER;c.lineWidth=active?4:3;c.shadowColor=LASER;c.shadowBlur=active?20:8;c.lineJoin='round';c.lineCap='round';
+  c.setLineDash([16,9]);c.lineDashOffset=-dash;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();
+  for(let i=1;i<=3;i++){c.save();c.fillStyle='#d9ffe8';c.shadowColor=LASER;c.shadowBlur=12;c.beginPath();c.arc(q[i][0],q[i][1],4,0,7);c.fill();c.restore();}
+  const mid=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+  const i0=mid(q[0],q[1],.4), o0=mid(q[3],q[4],.6);
+  arrowHead(c,i0[0],i0[1],Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),9,LASER);
+  arrowHead(c,o0[0],o0[1],Math.atan2(q[4][1]-q[3][1],q[4][0]-q[3][0]),9,LASER);
+  label(c,'In',q[0][0],q[0][1]-14,'#c9d4e2','center',14);label(c,'Out',q[4][0],q[4][1]-14,'#c9d4e2','center',14);
+  if(active)label(c,'Pulse arriving now',W-14,20,LASER,'right',13);
+}
+
+// ---------- detector monitor ----------
+function drawMon(){
+  fit(mon,nctx,520,110);const c=nctx,W=520,H=110,x0=16,x1=W-16,tMax=3.2,X=s=>x0+(s/tMax)*(x1-x0),y=78;
+  c.fillStyle='#040812';c.fillRect(0,0,W,H);
+  c.strokeStyle='#121d30';c.lineWidth=1;for(let i=1;i<8;i++){c.beginPath();c.moveTo(i*W/8,0);c.lineTo(i*W/8,H);c.stroke()}
+  label(c,'Detector',16,18,'#9babbe','left',13);
+  const got=t>=T2;label(c,phase==='idle'?'Waiting':got?'Signal received':'Listening…',W-16,18,got?LASER:'#6f8099','right',13);
+  const tn=phase==='idle'?0:Math.min(t,tMax);
+  c.save();c.strokeStyle=LASER;c.lineWidth=2.5;c.shadowColor=LASER;c.shadowBlur=8;c.beginPath();c.moveTo(X(0),y);
+  if(tn>T2){c.lineTo(X(T2),y);c.lineTo(X(T2),y-38);c.lineTo(X(Math.min(tn,T2+PULSE)),y-38);if(tn>T2+PULSE){c.lineTo(X(T2+PULSE),y);c.lineTo(X(tn),y)}}else c.lineTo(X(tn),y);
+  c.stroke();c.restore();c.strokeStyle='#22314a';c.beginPath();c.moveTo(X(tn),y);c.lineTo(x1,y);c.stroke();
+}
+
+function readouts(){
+  const shown=Math.min(t,T2), done=t>=T2;
+  $('clock').textContent=shown.toFixed(3);$('clock').classList.toggle('stopped',done);
+  $('ms').textContent=Math.round(shown*1000)+' ms';
+  let st='Ready: press Fire laser';
+  if(phase!=='idle')st=t<T1?'Pulse travelling to the Moon':t<T2?'Reflected: coming back the same way':'Detected: stopclock stopped';
+  $('statusText').textContent=st;$('dot').classList.toggle('on',phase==='run');$('fireBtn').disabled=phase==='run';
+  const tm=T2.toFixed(3), d=Math.round(0.5*3e8*(+tm)).toLocaleString('en-GB');
+  $('sum').innerHTML=done?`speed of light = 300,000,000 m/s<br>time = <b>${tm} s</b><br>distance = ½ × speed × time<br>= ½ × 300,000,000 × ${tm}<br>= <b>${d} m</b>`:'Fire the laser first: you need the time from the stopclock.';
+}
+
+function frame(now){
+  const dt=Math.min(.05,(now-(last||now))/1000);last=now;clockT+=dt;
+  if(phase==='run'){t+=dt*(half?.5:1);if(t>=END){t=END;phase='done'}}
+  if(!reduce){dash=(dash+dt*40)%25;if(!touched)az=baseAz+12*Math.sin(clockT*.45)}
+  drawMain();drawCube();drawMon();readouts();
+  requestAnimationFrame(frame);
+}
+
+cube.addEventListener('pointerdown',e=>{dragging=true;touched=true;px0=e.clientX;py0=e.clientY;try{cube.setPointerCapture(e.pointerId)}catch(_){}});
+cube.addEventListener('pointermove',e=>{if(!dragging)return;
+  az=az-(e.clientX-px0)*.5;el=Math.max(-75,Math.min(75,el+(e.clientY-py0)*.5));px0=e.clientX;py0=e.clientY;});
+['pointerup','pointercancel'].forEach(n=>cube.addEventListener(n,()=>{dragging=false}));
+$('fireBtn').addEventListener('click',()=>{t=0;phase='run'});
+$('resetBtn').addEventListener('click',()=>{t=0;phase='idle'});
+$('halfBtn').addEventListener('click',()=>{half=!half;$('halfTog').classList.toggle('on',half);$('halfBtn').setAttribute('aria-pressed',half);$('speedNote').textContent=half?'half-speed animation, real-time clock':'real time'});
+document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{scale=b.dataset.scale;document.querySelectorAll('[data-scale]').forEach(x=>x.classList.toggle('on',x===b))}));
+$('workBtn').addEventListener('click',()=>{showWork=!showWork;$('sum').hidden=!showWork;$('workBtn').textContent=showWork?'Hide the working':'Show the working';$('workBtn').setAttribute('aria-expanded',showWork)});
+$('fsBtn').addEventListener('click',()=>{const el=$('card');try{if(document.fullscreenElement)document.exitFullscreen();else{const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
