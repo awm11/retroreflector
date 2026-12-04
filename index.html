@@ -57,7 +57,7 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 .card:fullscreen #cube{flex:1 1 0;min-height:0;height:auto;width:auto;max-width:100%;align-self:center}
 .card:fullscreen .panel>p{display:none}
 .card:fullscreen .clock b{font-size:clamp(32px,6vh,60px)}
-.card:fullscreen #mon{height:clamp(70px,15vh,150px);width:auto;max-width:100%;align-self:flex-start}
+.card:fullscreen #mon{height:clamp(105px,22vh,225px);width:auto;max-width:100%;align-self:flex-start}
 .card:fullscreen .panel{gap:8px}
 .viewBar,.btnRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .viewBar{padding:14px 18px 0}
@@ -98,7 +98,7 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 .clock b.stopped{color:var(--laser)}
 .clock span{font-size:22px;font-weight:700;color:var(--muted)}
 .clock em{font-style:normal;color:var(--muted);font-size:14px;margin-left:auto}
-#mon{aspect-ratio:520/150;background:#040812;border:1px solid var(--line)}
+#mon{aspect-ratio:520/225;background:#040812;border:1px solid var(--line)}
 .working{border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
 .working button{background:var(--blue-light);border:1px solid var(--blue);color:var(--blue);font-weight:700;font-size:14px;padding:9px 16px;border-radius:99px;cursor:pointer;min-height:40px}
 .working button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -372,7 +372,7 @@ function drawCube(){
 
 // ---------- detector monitor ----------
 function drawMon(){
-  fit(mon,nctx,520,150);const c=nctx,W=520,H=150,x0=58,x1=W-16,tMax=3.2,X=s=>x0+(s/tMax)*(x1-x0),y=112,top=40,hi=y-48;
+  fit(mon,nctx,520,225);const c=nctx,W=520,H=225,x0=58,x1=W-16,tMax=3.2,X=s=>x0+(s/tMax)*(x1-x0),y=187,top=42,hi=y-Math.round((y-top)*.68);
   c.fillStyle='#040812';c.fillRect(0,0,W,H);
   c.strokeStyle='#121d30';c.lineWidth=1;for(let s=.5;s<=3;s+=.5){c.beginPath();c.moveTo(X(s),top);c.lineTo(X(s),y);c.stroke()}
   label(c,'Detector',16,16,'#9babbe','left',13);
