@@ -194,7 +194,8 @@ h1{letter-spacing:-.04em;text-wrap:balance;margin:0;font-size:clamp(28px,4vw,40p
 
 <script>
 {
-const C_KMS=299792.458, D_KM=384400, T1=D_KM/C_KMS, T2=2*T1, PULSE=0.3, END=T2+PULSE+0.25;
+// average centre-to-centre distance minus the radii of the Earth (6,371 km) and Moon (1,737 km): the light only travels surface to surface
+const C_KMS=299792.458, DC_KM=384400, D_KM=DC_KM-6371-1737, T1=D_KM/C_KMS, T2=2*T1, PULSE=0.3, END=T2+PULSE+0.25;
 const $=id=>document.getElementById(id);
 const main=$('main'), mctx=main.getContext('2d'), cube=$('cube'), cctx=cube.getContext('2d'), mon=$('mon'), nctx=mon.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -220,7 +221,7 @@ const LAND=[
  [[.62,.55],[.78,.48],[.8,.66],[.66,.72]]];
 const craters=[[-.35,-.3,.22],[.3,.1,.16],[-.1,.4,.13],[.15,-.45,.1],[-.5,.2,.09]];
 function geom(){
-  if(scale==='true'){const xE=60,xM=1040,px=(xM-xE)/D_KM;return{xE,xM,rE:6371*px,rM:1737*px}}
+  if(scale==='true'){const xE=60,xM=1040,px=(xM-xE)/DC_KM;return{xE,xM,rE:6371*px,rM:1737*px}}
   return{xE:130,xM:990,rE:84,rM:30};
 }
 function drawEarth(c,x,y,r){
@@ -275,9 +276,12 @@ function drawMain(){
   label(c,'Retroreflector',b-70,y0-108,'#c9d4e2','right',16);leader(c,b-80,y0-94,b-4,y0-9);
   const ly=y0+Math.max(rE,40)+30;
   label(c,'Earth',xE+(scale==='true'?18:0),ly,'#e9eef5');label(c,'Moon',xM-(scale==='true'?8:0),ly,'#e9eef5');
-  const dy=H-34;c.strokeStyle='#3a4a63';c.lineWidth=1.5;c.beginPath();c.moveTo(xE,dy);c.lineTo(W/2-150,dy);c.moveTo(W/2+150,dy);c.lineTo(xM,dy);c.stroke();
-  arrowHead(c,xE+2,dy,Math.PI,8,'#3a4a63');arrowHead(c,xM-2,dy,0,8,'#3a4a63');
-  label(c,'384,400 km (average distance)',W/2,dy,'#9babbe','center',15);
+  // distance measured surface to surface, with dashed guides down from each surface
+  const dy=H-34,sE=xE+rE,sM=xM-rM,gap=178;
+  c.save();c.setLineDash([3,4]);c.strokeStyle='#4a5b75';c.lineWidth=1.2;c.beginPath();c.moveTo(sE,y0+8);c.lineTo(sE,dy+7);c.moveTo(sM,y0+8);c.lineTo(sM,dy+7);c.stroke();c.restore();
+  c.strokeStyle='#5a6b84';c.lineWidth=1.5;c.beginPath();c.moveTo(sE,dy);c.lineTo(W/2-gap,dy);c.moveTo(W/2+gap,dy);c.lineTo(sM,dy);c.stroke();
+  arrowHead(c,sE+6,dy,Math.PI,8,'#5a6b84');arrowHead(c,sM-6,dy,0,8,'#5a6b84');
+  label(c,Math.round(D_KM/100)*100>0?(Math.round(D_KM/100)*100).toLocaleString('en-GB')+' km (surface to surface, average)':'',W/2,dy,'#9babbe','center',15);
   label(c,scale==='true'?'Sizes and distance to scale':'Earth and Moon enlarged',18,22,'#6f8099','left',13);
 }
 
@@ -382,11 +386,11 @@ function readouts(){
   let st='Ready: press Fire laser';
   if(phase!=='idle')st=t<T1?'Pulse travelling to the Moon':t<T2?'Reflected: coming back the same way':'Detected: stopclock stopped';
   $('statusText').textContent=st;$('dot').classList.toggle('on',phase==='run');$('fireBtn').disabled=phase==='run';
-  const tm=T2.toFixed(3), d=Math.round(0.5*3e8*(+tm)).toLocaleString('en-GB');
+  const tm=T2.toFixed(3), dm=Math.round(0.5*3e8*(+tm)), d=dm.toLocaleString('en-GB'), dkm=Math.round(dm/1000).toLocaleString('en-GB');
   const html=done?`<div class="step"><i>1</i><h3>What do we know?</h3><div class="eq">speed of light = <span class="nw">300,000,000 m/s</span><br>time there and back = <u class="nw">${tm} s</u><small>The time comes from the stopclock.</small></div></div>
 <div class="step"><i>2</i><h3>Pick the equation</h3><div class="eq">distance = ½ × speed × time<small>We halve it because the light went to the Moon <b>and</b> back.</small></div></div>
 <div class="step"><i>3</i><h3>Put the numbers in</h3><div class="eq">distance = <span class="nw">½ × 300,000,000</span> <span class="nw">× <u>${tm}</u></span></div></div>
-<div class="step answer"><i>4</i><h3>Answer</h3><div class="eq">distance = <span class="nw">${d} m</span><small>That's about 385,000 km, roughly 30 Earths lined up end to end.</small></div></div>`
+<div class="step answer"><i>4</i><h3>Answer</h3><div class="eq">distance = <span class="nw">${d} m</span><small>That's ${dkm} km from the Earth's surface to the Moon's, roughly 30 Earths lined up end to end.</small></div></div>`
     :'<p class="wait">Fire the laser first. You need the time from the stopclock.</p>';
   if(html!==lastSum){$('sum').innerHTML=html;lastSum=html}
 }
