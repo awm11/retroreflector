@@ -280,7 +280,7 @@ const RIM=Array.from({length:72},(_,i)=>{const th=i/72*Math.PI*2,C=add(add(FC,B1
   let tb=1e9,k=0;for(let j=0;j<3;j++){const tt=C[j]/AX[j];if(tt<tb){tb=tt;k=j}}return{C,B:add(C,AX,-tb),k}});
 // a ray that enters the round face and stays inside the glass for all three bounces
 const N=(()=>{const v=[.7,.6,1],l=Math.hypot(...v);return v.map(x=>x/l)})();
-const RAY=(()=>{const e=[.5879,.0788,.3333];let d=N.map(x=>-x),p=add(e,N,.55);const pts=[p];
+const RAY=(()=>{const e=[.5243,.1424,.3333];let d=N.map(x=>-x),p=add(e,N,.55);const pts=[p];
   for(let i=0;i<3;i++){let best=1e9,k=-1;for(let j=0;j<3;j++)if(d[j]<0){const tt=-p[j]/d[j];if(tt<best){best=tt;k=j}}
     p=add(p,d,best);pts.push(p);d=d.slice();d[k]=-d[k];}
   pts.push(add(p,d,.55+(1-p[0]-p[1]-p[2])/(d[0]+d[1]+d[2])));return pts;})();
