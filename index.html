@@ -324,7 +324,7 @@ const pathSel=0;
 function drawCube(){
   fit(cube,cctx,520,320);const c=cctx,W=520,H=320,[R,U,E]=basis(),sc=208,c0=[.24,.24,.24];
   c.clearRect(0,0,W,H);
-  const P=p=>{const q=[p[0]-c0[0],p[1]-c0[1],p[2]-c0[2]];return[W/2+130+dot(q,R)*sc,H/2+60-dot(q,U)*sc,dot(q,E)]};
+  const P=p=>{const q=[p[0]-c0[0],p[1]-c0[1],p[2]-c0[2]];return[W/2+65+dot(q,R)*sc,H/2+60-dot(q,U)*sc,dot(q,E)]};
   const poly=(pts,fill,stroke,lw)=>{c.beginPath();pts.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.5;c.stroke()}};
   const O=P([0,0,0]), n=RIM.length, Cs=RIM.map(r=>P(r.C)), Bs=RIM.map(r=>P(r.B));
   const path=(pts,close)=>{c.beginPath();pts.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(close)c.closePath()};
